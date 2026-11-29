@@ -1,5 +1,7 @@
 import os
+import asyncio
 import discord
+from aiohttp import web
 from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
@@ -255,4 +257,38 @@ async def setup_panels_error(interaction: discord.Interaction, error):
     else:
         await interaction.response.send_message(message, ephemeral=True)
 
-bot.run(TOKEN)
+async def health_check(request):
+    """Render health endpoint. The Discord bot runs alongside this web server."""
+    return web.json_response({
+        "status": "ok",
+        "service": "Server Sorted Discord Bot",
+        "discord_connected": bot.is_ready(),
+    })
+
+
+async def run_services():
+    # Render Web Services must bind to the PORT it provides.
+    port = int(os.getenv("PORT", "10000"))
+
+    app = web.Application()
+    app.router.add_get("/", health_check)
+    app.router.add_get("/health", health_check)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, host="0.0.0.0", port=port)
+    await site.start()
+    print(f"Health server listening on 0.0.0.0:{port}")
+
+    try:
+        # Keep the Discord Gateway connection and HTTP health server alive
+        # in the same process.
+        await bot.start(TOKEN)
+    finally:
+        await runner.cleanup()
+        if not bot.is_closed():
+            await bot.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(run_services())
