@@ -1,0 +1,25 @@
+services:
+  - type: worker
+    name: server-sorted-bot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: GUILD_ID
+        sync: false
+      - key: STAFF_ROLE_ID
+        sync: false
+      - key: TICKET_CATEGORY_ID
+        sync: false
+      - key: TICKET_LOG_CHANNEL_ID
+        sync: false
+      - key: WELCOME_CHANNEL_ID
+        sync: false
+      - key: REVIEW_CHANNEL_ID
+        sync: false
+      - key: BANNER_URL
+        value: https://cdn.discordapp.com/attachments/1576615857616855160/1576615898138288269/Server_Sorted_Neon_Banner.png?ex=6b0d917a&is=6b0c3ffa&hm=83e175a7103933b14e09556a8717b688d0283a12c9d9f6fbc931e79685a22e31
+      - key: BRAND_COLOR
+        value: 00D9A6
